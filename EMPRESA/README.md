@@ -1,1 +1,1 @@
-# README IDEA NEGOCIO
+# README general empresa
