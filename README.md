@@ -37,9 +37,11 @@ Consultoría informática de continuidad de negocio ante desastres naturales par
 
 ## 🧭 Quiénes somos
 
-**Surant** («flotando» en valenciano) es una consultoría informática que prepara a las pymes valencianas para seguir trabajando después de un desastre natural. Analizamos los riesgos de cada empresa, le hacemos un **plan de emergencia a medida** y lo dejamos funcionando con **escritorios virtuales**, **copias de seguridad fuera de la zona de riesgo** y un **router 4G/5G de emergencia**.
+**Surant** es una consultoría informática que prepara a las pymes valencianas para seguir trabajando después de un desastre natural. Analizamos los riesgos de cada empresa, le hacemos un **plan de emergencia a medida** y lo dejamos funcionando con **escritorios virtuales**, **copias de seguridad fuera de la zona de riesgo** y un **router 4G/5G de emergencia**.
 
 > **Nuestro propósito:** que ninguna pyme vuelva a cerrar por perder sus datos, como ocurrió tras la DANA de octubre de 2024.
+
+📄 La idea completa, el lienzo y la validación: [`EMPRESA/README.md`](EMPRESA/README.md)
 
 ---
 
@@ -98,51 +100,42 @@ Las pymes no están preparadas para un desastre: no tienen plan de emergencia, s
 
 ## 🌐 Arquitectura en AWS
 
-Arquitectura DMZ en la región de España (`eu-south-2`): un servidor público que da la cara a internet y un servidor interno escondido en una subred privada.
+Arquitectura DMZ: un servidor público que da la cara a internet y un servidor interno escondido en una subred privada. Direccionamiento `10.X.0.0/16` con **X = 6** (nuestro número de grupo).
 
 ```mermaid
 flowchart LR
-  U["👥 Clientes y equipo"] -->|"HTTPS 443"| IGW["Internet Gateway"]
-  subgraph VPC["VPC 10.0.0.0/16 · eu-south-2 (España)"]
-    subgraph PUB["Subred pública 10.0.1.0/24"]
-      NAT["NAT Gateway"]
-      WEB["Servidor web · EC2<br/>Ubuntu · Docker · WordPress"]
+  U["👥 Clientes y equipo"] -->|"HTTP 80 · HTTPS 443"| IGW["surant-igw<br/>Internet Gateway"]
+  subgraph VPC["surant-vpc · 10.6.0.0/16"]
+    subgraph PUB["Subred pública · 10.6.1.0/24"]
+      WEB["surant-web<br/>10.6.1.10"]
+      NAT["surant-nat<br/>NAT Gateway"]
     end
-    subgraph PRIV["Subred privada 10.0.2.0/24"]
-      INT["Servidor interno · EC2<br/>MariaDB · DNS"]
+    subgraph PRIV["Subred privada · 10.6.2.0/24"]
+      INT["surant-interno<br/>10.6.2.10"]
     end
   end
-  IGW --> WEB
-  WEB -->|"MariaDB / DNS"| INT
+  IGW <--> WEB
+  WEB --> INT
   INT -->|"actualizaciones"| NAT
   NAT --> IGW
 ```
 
-| Componente | Configuración | Para qué sirve |
-|---|---|---|
-| VPC | `10.0.0.0/16` | Nuestra red privada en la nube |
-| Subred pública | `10.0.1.0/24`, ruta al Internet Gateway | Lo que se ve desde fuera |
-| Subred privada | `10.0.2.0/24`, sin ruta directa a internet | Lo que no se ve nunca desde fuera |
-| NAT Gateway | En la subred pública | Que el servidor interno pueda actualizarse |
-| Servidor web (EC2) | Ubuntu Server + Docker + WordPress | Portal de clientes y tienda online |
-| Servidor interno (EC2) | Ubuntu Server + Docker + MariaDB + DNS | Base de datos y DNS interno |
+| Red | Rango | Tabla de rutas | Ruta por defecto (`0.0.0.0/0`) |
+|---|---|---|---|
+| VPC | `10.6.0.0/16` | — | — |
+| Subred pública | `10.6.1.0/24` | `surant-rt-publica` | → `surant-igw` (Internet Gateway) |
+| Subred privada | `10.6.2.0/24` | `surant-rt-privada` | → `surant-nat` (NAT Gateway) |
 
-**Security Groups:** el servidor web acepta 80/443 desde cualquier sitio y 22 (SSH) solo desde la IP del instituto; el servidor interno solo acepta tráfico del Security Group del servidor web. Al servidor interno se entra con **SSM Session Manager**. Las copias se hacen con **imágenes AMI y snapshots EBS**.
+Las dos tablas tienen además la ruta `10.6.0.0/16 → local`, para que las subredes se vean entre sí.
 
-📄 Documentación completa: [`docs/02-aws`](docs/02-aws)
+| Servidor | IP privada | IP pública | Para qué servirá |
+|---|---|---|---|
+| `surant-web` | `10.6.1.10` | Sí | La web de Surant: portal de clientes y tienda online |
+| `surant-interno` | `10.6.2.10` | No | La base de datos y el DNS interno |
 
----
+**Security Groups:** el servidor web acepta 80/443 desde cualquier sitio y 22 (SSH) solo desde la IP del instituto; el servidor interno solo acepta tráfico de dentro de la VPC. Al servidor interno se entra con **SSM Session Manager**. Las copias se hacen con **imágenes AMI y snapshots EBS**.
 
-## 🧰 Tecnologías
-
-| Área | Tecnologías |
-|---|---|
-| Nube | AWS: VPC, EC2, NAT Gateway, Security Groups, SSM, AMI/EBS |
-| Sistemas | Ubuntu Server, Docker, Docker Compose |
-| Web | WordPress, NGINX (proxy inverso), certificados HTTPS |
-| Datos y red | MariaDB, DNS interno |
-| Escritorios virtuales | IsardVDI (KVM) |
-| Trabajo en equipo | Git, GitHub (Issues, Projects, Pull Requests) |
+📄 Toda la configuración y los pasos: [`INFRAESTRUCTURA/README.md`](INFRAESTRUCTURA/README.md)
 
 ---
 
@@ -150,23 +143,13 @@ flowchart LR
 
 ```
 surant/
-├── README.md                    ← estás aquí
-├── CONTRIBUTING.md              ← cómo trabajamos con Git y GitHub
-├── .github/
-│   └── pull_request_template.md
-├── docs/
-│   ├── 01-idea-empresa/         ← Sprint 1: idea, modelo de negocio, ODS, DAFO
-│   ├── 02-aws/                  ← Sprint 1: VPC, subredes, EC2, Security Groups, copias
-│   ├── 03-servicios/            ← Sprint 2: Docker, WordPress, MariaDB, DNS
-│   ├── 04-seguridad/            ← Sprint 3: NGINX, HTTPS, plan de sostenibilidad
-│   ├── 05-ampliaciones/         ← Sprints 4 y 5: alta disponibilidad, copias, mejoras
-│   └── presentaciones/          ← presentaciones de cada sprint
-├── infra/
-│   ├── web/                     ← docker-compose del servidor web
-│   ├── interno/                 ← docker-compose de MariaDB y DNS
-│   ├── nginx/                   ← configuración del proxy inverso
-│   └── scripts/                 ← scripts de copias y utilidades
-└── memoria/                     ← memoria final del proyecto
+├── EMPRESA/                  ← La idea de negocio: guion, lienzo y validación
+├── INFRAESTRUCTURA/          ← Todo lo que creamos en AWS, en orden
+│   ├── vpc/                  ←   VPC, subredes, Internet Gateway, NAT y rutas
+│   ├── ec2/                  ←   Los dos servidores y sus Security Groups
+│   └── copias-seguridad/     ←   AMI y snapshots
+└── DOCUMENTACION/
+    └── .../                 ← Documentación a futuro de lo que vayamos haciendo
 ```
 
 ---
@@ -175,45 +158,62 @@ surant/
 
 | Sprint | Contenido | Estado |
 |---|---|---|
-| **Sprint 1** · Diseño de la empresa | Idea de empresa, modelo de negocio, ODS · VPC con subred pública y privada en AWS | 🔄 En curso |
-| **Sprint 2** · Infraestructura | Docker en los dos servidores · WordPress · MariaDB · DNS interno | ⏳ Pendiente |
-| **Sprint 3** · Seguridad y alta disponibilidad | NGINX como proxy inverso · Certificados HTTPS · Plan de sostenibilidad | ⏳ Pendiente |
-| **Sprints 4 y 5** · Innovación | Alta disponibilidad · Copias con AWS · Sincronización de servidores web · Monitorización | ⏳ Pendiente |
+| **Sprint 1** · Diseño de la empresa | Idea de empresa, modelo de negocio y validación · VPC con subred pública y privada · Servidores EC2 · Copias | 🔄 En curso |
+| **Sprint 2** · Servicios | Los servicios dentro de los servidores (web, base de datos y DNS) | ⏳ Pendiente |
+| **Sprint 3** · Seguridad | Proxy inverso, HTTPS y plan de sostenibilidad | ⏳ Pendiente |
+| **Sprints 4 y 5** · Innovación | Alta disponibilidad, copias automáticas y monitorización | ⏳ Pendiente |
 | **Memoria** | Memoria reflexiva del proyecto y de la Formación en Empresa | ⏳ Pendiente |
 
 ---
 
-## 👥 Equipo y responsabilidades
+## 👥 Equipo
 
-| Integrante | GitHub | Rol | Se encarga de |
-|---|---|---|---|
-| [Nombre 1] | [@usuario] | Coordinación y negocio | Idea de empresa, modelo de negocio, ODS, presentaciones y memoria. Organiza el tablero y las reuniones |
-| [Nombre 2] | [@usuario] | Infraestructura AWS | VPC, subredes, NAT, EC2, Security Groups, acceso SSM y copias AMI/EBS |
-| [Nombre 3] | [@usuario] | Servicios web | Docker, WordPress (portal y tienda), NGINX y HTTPS |
-| [Nombre 4] | [@usuario] | Datos y red interna | MariaDB, DNS interno, copias de la base de datos y alta disponibilidad |
+| Integrante | GitHub | En el Sprint 1 se encarga de |
+|---|---|---|
+| 🟪 Joel | [@joelml2007] | La idea de empresa y el Lienzo del Modelo de Negocio |
+| 🟧 Mauri | [@mauriacc] | La red en AWS (VPC) y las copias. Su cuenta de AWS es la del grupo |
+| 🟦 Carlos | [@xcvlad] | La validación de la idea y el servidor web |
+| 🟩 Daniel | [@dpaselskyyiesmoli-hub] | El servidor interno y el cierre del sprint |
 
-**Todos:** documentamos nuestra parte en `docs/` y revisamos los pull requests de los compañeros antes de integrarlos.
+**Todos:** documentamos nuestra parte en el README de su carpeta y revisamos los pull requests de los compañeros.
 
-### Cómo nos organizamos
+- **Metodología SCRUM**, con los sprints del calendario del proyecto.
+- **Tablero en GitHub Projects**: *Por hacer · En curso · En revisión · Hecho*.
+- **Cada tarea (T1, T2...) es un Issue y una rama.**
 
-- **Metodología SCRUM**, con los sprints que marca el calendario del proyecto.
-- **Tablero en GitHub Projects** con cuatro columnas: *Por hacer · En curso · En revisión · Hecho*.
-- **Cada tarea es un Issue**, asignado a una persona y a su sprint (milestone).
-- **Reunión al empezar cada sprint** para repartir tareas, y otra antes de la presentación para revisar.
+---
+
+## 📋 Tareas pendientes
+
+Cada uno marca **su** casilla (`- [ ]` → `- [x]`) en el pull request de la tarea.
+
+### 🟪 Joel
+- [ ] **T1** · Idea de empresa → `docs/empresa-idea`
+- [ ] **T2** · Lienzo del Modelo de Negocio → `docs/empresa-modelo-negocio` *(después de T1)*
+
+### 🟧 Mauri
+- [ ] **T4** · VPC, subredes, Internet Gateway, NAT y tablas de rutas → `feature/aws-vpc`
+- [ ] **T7** · Copias de los dos servidores → `feature/aws-copias` *(después de T5 y T6)*
+
+### 🟦 Carlos
+- [ ] **T3** · Validación de la idea y DAFO → `docs/empresa-validacion` *(después de T2)*
+- [ ] **T5** · Servidor web y su Security Group → `feature/aws-ec2-web` *(después de T4)*
+
+### 🟩 Daniel
+- [ ] **T6** · Servidor interno, su Security Group y acceso por SSM → `feature/aws-ec2-interno` *(después de T5)*
+- [ ] **T8** · Cierre del Sprint 1 → `docs/sprint-1` *(lo último)*
 
 ---
 
 ## 🔀 Cómo trabajamos
 
 ```
-feature/*  ──(PR + Squash and merge)──▶  dev  ──(PR al final de cada sprint)──▶  main
+feature/* · docs/*  ──(PR + Squash and merge)──▶  dev  ──(PR al final de cada sprint)──▶  main
 ```
 
-- **`main`**: versión estable. Solo recibe lo que ya está terminado y revisado al cerrar cada sprint.
+- **`main`**: versión estable. Solo recibe lo que ya está terminado al cerrar cada sprint.
 - **`dev`**: rama de integración, donde se juntan todas las partes.
-- **`feature/...`**: una rama por funcionalidad. Sale de `dev`, vuelve a `dev` con un pull request y se integra **siempre con *Squash and merge***.
-
-📖 Guía paso a paso, con todos los comandos: **[CONTRIBUTING.md](CONTRIBUTING.md)**
+- **`feature/...` y `docs/...`**: una rama por tarea. Sale de `dev`, vuelve a `dev` con un pull request y se integra **siempre con *Squash and merge***.
 
 ---
 
@@ -226,7 +226,6 @@ feature/*  ──(PR + Squash and merge)──▶  dev  ──(PR al final de ca
 
 <div align="center">
 
-**Projecte Intermodular · 2º ASIR · CIPFP Mislata · Curso 2026/27**
+**Projecte Intermodular · 2º ASIR · CIPFP Mislata · Curso 2026/27 · Grupo 6**
 
 </div>
-
