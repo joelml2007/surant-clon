@@ -170,38 +170,16 @@ surant/
 
 | Integrante | GitHub | En el Sprint 1 se encarga de |
 |---|---|---|
-| 🟪 Joel | [@joelml2007] | La idea de empresa y el Lienzo del Modelo de Negocio |
-| 🟧 Mauri | [@mauriacc] | La red en AWS (VPC) y las copias. Su cuenta de AWS es la del grupo |
-| 🟦 Carlos | [@xcvlad] | La validación de la idea y el servidor web |
-| 🟩 Daniel | [@dpaselskyyiesmoli-hub] | El servidor interno y el cierre del sprint |
+| 🟪 Joel | [@joelml2007](https://github.com/joelml2007) | La idea de empresa y el Lienzo del Modelo de Negocio |
+| 🟧 Mauri | [@mauriacc](https://github.com/mauriacc) | La red en AWS (VPC) y las copias. Su cuenta de AWS es la del grupo |
+| 🟦 Carlos | [@xcvlad](https://github.com/xcvlad) | La validación de la idea y el servidor web |
+| 🟩 Daniel | [@dpaselskyyiesmoli-hub](https://github.com/dpaselskyyiesmoli-hub) | El servidor interno y el cierre del sprint |
 
 **Todos:** documentamos nuestra parte en el README de su carpeta y revisamos los pull requests de los compañeros.
 
 - **Metodología SCRUM**, con los sprints del calendario del proyecto.
 - **Tablero en GitHub Projects**: *Por hacer · En curso · En revisión · Hecho*.
 - **Cada tarea (T1, T2...) es un Issue y una rama.**
-
----
-
-## 📋 Tareas pendientes
-
-Cada uno marca **su** casilla (`- [ ]` → `- [x]`) en el pull request de la tarea.
-
-### 🟪 Joel
-- [ ] **T1** · Idea de empresa → `docs/empresa-idea`
-- [ ] **T2** · Lienzo del Modelo de Negocio → `docs/empresa-modelo-negocio` *(después de T1)*
-
-### 🟧 Mauri
-- [ ] **T4** · VPC, subredes, Internet Gateway, NAT y tablas de rutas → `feature/aws-vpc`
-- [ ] **T7** · Copias de los dos servidores → `feature/aws-copias` *(después de T5 y T6)*
-
-### 🟦 Carlos
-- [ ] **T3** · Validación de la idea y DAFO → `docs/empresa-validacion` *(después de T2)*
-- [ ] **T5** · Servidor web y su Security Group → `feature/aws-ec2-web` *(después de T4)*
-
-### 🟩 Daniel
-- [ ] **T6** · Servidor interno, su Security Group y acceso por SSM → `feature/aws-ec2-interno` *(después de T5)*
-- [ ] **T8** · Cierre del Sprint 1 → `docs/sprint-1` *(lo último)*
 
 ---
 
