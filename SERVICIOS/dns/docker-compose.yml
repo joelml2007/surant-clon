@@ -1,0 +1,14 @@
+services:
+  dns:
+    image: ubuntu/bind9:latest
+    container_name: dns-g6
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    volumes:
+      - ./named.conf.local:/etc/bind/named.conf.local:ro
+      - ./named.conf.options:/etc/bind/named.conf.options:ro
+      - ./zonas:/etc/bind/zones:ro
+    environment:
+      TZ: Europe/Madrid

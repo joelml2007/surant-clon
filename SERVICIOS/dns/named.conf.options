@@ -1,0 +1,30 @@
+// ==============================================================
+// Opciones globales de BIND9 para el DNS interno de SURANT G6
+// ==============================================================
+
+options {
+    directory "/var/cache/bind";
+
+    // Solo escuchar en todas las interfaces del contenedor
+    listen-on { any; };
+    listen-on-v6 { none; };
+
+    // Permitir consultas desde la VPC del Grupo 6
+    allow-query { 10.6.0.0/16; localhost; };
+
+    // Reenviar consultas externas a DNS públicos (Google + Cloudflare)
+    forwarders {
+        8.8.8.8;
+        8.8.4.4;
+        1.1.1.1;
+    };
+
+    // Si los forwarders no responden, intentar resolución recursiva
+    forward first;
+
+    // Desactivar DNSSEC para evitar problemas en el lab
+    dnssec-validation no;
+
+    // No exponer versión del servidor
+    version "not available";
+};

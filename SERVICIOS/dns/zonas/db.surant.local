@@ -1,0 +1,28 @@
+; ==============================================================
+; Zona directa: surant.local — SURANT Grupo 6
+; ==============================================================
+$TTL    604800
+@       IN      SOA     ns.surant.local. admin.surant.local. (
+                        2025010101      ; Serial (YYYYMMDDNN)
+                        604800          ; Refresh  (7 días)
+                        86400           ; Retry    (1 día)
+                        2419200         ; Expire   (4 semanas)
+                        604800 )        ; Negative Cache TTL (7 días)
+
+; --- Servidores de nombres ---
+@               IN      NS      ns.surant.local.
+
+; --- Registros A (Subred privada 10.6.2.0/24) ---
+ns              IN      A       10.6.2.10
+interno         IN      A       10.6.2.10
+db              IN      A       10.6.2.10
+
+; --- Registros A (Subred pública 10.6.1.0/24) ---
+; Nota: Las IPs de la subred pública son dinámicas.
+; Actualizar tras cada despliegue con las IPs reales de Terraform.
+web             IN      A       10.6.1.166
+nat             IN      A       10.6.1.214
+
+; --- Alias (CNAME) ---
+mariadb         IN      CNAME   db.surant.local.
+dns             IN      CNAME   ns.surant.local.

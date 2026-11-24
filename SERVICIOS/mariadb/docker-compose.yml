@@ -1,0 +1,30 @@
+# =========================================================
+# Servidor Interno (Subred Privada) — MariaDB + DNS (BIND9)
+# =========================================================
+# MariaDB escucha en 0.0.0.0:3306 para aceptar conexiones
+# desde el Servidor Web (SG-Interno-G6 lo filtra por SG).
+# BIND9 escucha en 53 TCP/UDP para resolución DNS interna.
+# =========================================================
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb-g6
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-SurantRoot2025!}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-wordpress_surant}
+      MARIADB_USER: ${MARIADB_USER:-wp_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-Surant2025!}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mariadb_data:

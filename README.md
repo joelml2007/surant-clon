@@ -148,8 +148,14 @@ surant/
 │   ├── vpc/                  ←   VPC, subredes, Internet Gateway, NAT y rutas
 │   ├── ec2/                  ←   Los dos servidores y sus Security Groups
 │   └── copias-seguridad/     ←   AMI y snapshots
+├── SERVICIOS/                ← Servicios Docker del Sprint 2
+│   ├── docker/               ←   Instalación y despliegue
+│   ├── mariadb/              ←   Base de datos
+│   ├── dns/                  ←   BIND9
+│   └── wordpress/            ←   Aplicación web
 └── DOCUMENTACION/
-    └── .../                 ← Documentación a futuro de lo que vayamos haciendo
+    ├── sprint-1.md
+    └── sprint-2.md
 ```
 
 ---

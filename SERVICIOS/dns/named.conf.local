@@ -1,0 +1,15 @@
+// ==============================================================
+// Zonas DNS locales — SURANT Grupo 6
+// ==============================================================
+
+// Zona directa: surant.local
+zone "surant.local" {
+    type master;
+    file "/etc/bind/zones/db.surant.local";
+};
+
+// Zona inversa: 10.6.2.0/24 (subred privada)
+zone "2.6.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/zones/db.2.6.10";
+};

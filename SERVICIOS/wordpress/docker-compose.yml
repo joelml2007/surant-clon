@@ -1,0 +1,24 @@
+# =========================================================
+# Servidor Web (Subred Pública) — WordPress
+# =========================================================
+# WordPress se conecta a MariaDB en el Servidor Interno
+# (10.6.2.10:3306) a través de la VPC.
+# =========================================================
+
+services:
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress-g6
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST:-10.6.2.10:3306}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress_surant}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wp_user}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-Surant2025!}
+    volumes:
+      - wordpress_data:/var/www/html
+
+volumes:
+  wordpress_data:
