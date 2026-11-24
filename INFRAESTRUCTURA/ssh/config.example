@@ -1,0 +1,21 @@
+# Estas son las configuraciones que crea de forma automática el script configure-ssh.sh
+# Si es necesario, esta configuración se puede hacer de forma manual siguiendo este archivo de ejemplo.
+
+# Sustituye los placeholders y guarda una copia en ~/.ssh/config.
+# La clave privada nunca debe añadirse al repositorio.
+
+Host surant-web
+    HostName <IP_ELASTICA_DEL_SERVIDOR_WEB>
+    User ubuntu
+    IdentityFile <RUTA_ABSOLUTA_DE_LA_CLAVE_PRIVADA>
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+
+Host surant-interno
+    HostName <IP_PRIVADA_DEL_SERVIDOR_INTERNO>
+    User ubuntu
+    IdentityFile <RUTA_ABSOLUTA_DE_LA_CLAVE_PRIVADA>
+    IdentitiesOnly yes
+    ProxyJump surant-web
+git pull origin dev
