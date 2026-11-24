@@ -2,3 +2,16 @@
 .pem
 # Metadades de Windows (WSL)
 *:Zone.Identifier
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Claves privadas AWS
+*.pem
+*.key
