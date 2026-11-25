@@ -176,34 +176,44 @@ try {
     $WebIp     = (& terraform output -raw web_elastic_ip)
     $InternoIp = (& terraform output -raw interno_private_ip)
 
+    # Mismos alias que INFRAESTRUCTURA/ssh/configure-ssh.sh
+    $WebHost     = 'surant-web'
+    $InternoHost = 'surant-interno'
+
     # En Windows, el equivalente a /dev/null es NUL
     $SshBlock = @(
         ''
-        'Host web-g6'
+        "Host $WebHost"
         "    HostName $WebIp"
         '    User ubuntu'
         '    IdentityFile ~/.ssh/labsuser.pem'
+        '    IdentitiesOnly yes'
+        '    ServerAliveInterval 30'
+        '    ServerAliveCountMax 3'
         '    StrictHostKeyChecking no'
         '    UserKnownHostsFile NUL'
         ''
-        'Host interno-g6'
+        "Host $InternoHost"
         "    HostName $InternoIp"
         '    User ubuntu'
         '    IdentityFile ~/.ssh/labsuser.pem'
-        '    ProxyJump web-g6'
+        '    IdentitiesOnly yes'
+        "    ProxyJump $WebHost"
         '    StrictHostKeyChecking no'
         '    UserKnownHostsFile NUL'
     )
 
     New-Item -ItemType Directory -Force -Path $SshDir | Out-Null
 
-    # Eliminar entradas antiguas de web-g6 / interno-g6
+    # Eliminar entradas antiguas de surant-web / surant-interno
+    # (y las de web-g6 / interno-g6 que creaban versiones anteriores de este script)
+    $aliasViejos = @($WebHost, $InternoHost, 'web-g6', 'interno-g6')
     $conservar = New-Object System.Collections.Generic.List[string]
     if (Test-Path $SshConfigFile) {
         $saltar = $false
         foreach ($l in (Get-Content $SshConfigFile)) {
-            if ($l -match '^Host (web-g6|interno-g6)\s*$') { $saltar = $true; continue }
-            if ($l -match '^Host ') { $saltar = $false }
+            if ($l -match '^\s*Host\s+(\S+)\s*$' -and $aliasViejos -contains $Matches[1]) { $saltar = $true; continue }
+            if ($l -match '^\s*(Host|Match)\s') { $saltar = $false }
             if (-not $saltar) { $conservar.Add($l) }
         }
         # Quitar líneas vacías sobrantes al final
@@ -216,8 +226,8 @@ try {
     [System.IO.File]::WriteAllLines($SshConfigFile, $conservar, $Utf8SinBom)
 
     Write-Host "[OK] ~\.ssh\config actualizado:"
-    Write-Host "    - web-g6     -> $WebIp (acceso directo)"
-    Write-Host "    - interno-g6 -> $InternoIp (salto automático por web-g6 / ProxyJump)"
+    Write-Host "    - $WebHost     -> $WebIp (acceso directo)"
+    Write-Host "    - $InternoHost -> $InternoIp (salto automático por $WebHost / ProxyJump)"
 
     # --------------------------------------------------------------------------
     # 7. Resumen final
@@ -238,8 +248,8 @@ try {
     Write-Host "   Espera ~60 segundos a que NAT-G6 termine cloud-init."
     Write-Host ""
     Write-Host "   Conectarte:"
-    Write-Host "     ssh web-g6        -> Servidor Web (bastión)"
-    Write-Host "     ssh interno-g6    -> Servidor Interno (a través del bastión)"
+    Write-Host "     ssh $WebHost        -> Servidor Web (bastión)"
+    Write-Host "     ssh $InternoHost    -> Servidor Interno (a través del bastión)"
     Write-Host ""
     Write-Host "   Destruir al terminar la clase:"
     Write-Host "     cd `"$TerraformDir`"; terraform destroy -auto-approve"
