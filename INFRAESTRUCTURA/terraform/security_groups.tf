@@ -24,7 +24,7 @@ resource "aws_vpc_security_group_ingress_rule" "nat_ssh" {
   from_port         = 22
   to_port           = 22
   ip_protocol       = "tcp"
-  description       = "SSH de administracion"
+  description       = "SSH de administracion desde cualquier IPv4"
 }
 
 resource "aws_vpc_security_group_egress_rule" "nat_all_out" {
@@ -39,7 +39,7 @@ resource "aws_vpc_security_group_egress_rule" "nat_all_out" {
 # =========================================================
 resource "aws_security_group" "web" {
   name        = "SG-Web-G6"
-  description = "HTTP/HTTPS publico y SSH desde IP del instituto"
+  description = "HTTP/HTTPS publico y SSH desde cualquier IPv4"
   vpc_id      = aws_vpc.main.id
 
   tags = {
@@ -71,7 +71,7 @@ resource "aws_vpc_security_group_ingress_rule" "web_ssh" {
   from_port         = 22
   to_port           = 22
   ip_protocol       = "tcp"
-  description       = "SSH desde el instituto"
+  description       = "SSH desde cualquier IPv4"
 }
 
 resource "aws_vpc_security_group_egress_rule" "web_all_out" {

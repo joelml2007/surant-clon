@@ -11,6 +11,8 @@ Sigue una arquitectura **DMZ**: un servidor web en la subred pública, que da la
 
 > La red (VPC, subredes, Internet Gateway, instancia NAT y tablas de rutas) se explica en [`../vpc/README.md`](../vpc/README.md). Aquí se da por hecha.
 
+> **Nota:** este documento recoge el montaje manual original. El despliegue actual con [Terraform](../terraform/README.md) permite SSH desde cualquier IPv4 (`0.0.0.0/0`) al servidor web y a NAT; el servidor interno sigue accesible solo a través del servidor web.
+
 ## Índice
 
 1. [Esquema](#esquema)

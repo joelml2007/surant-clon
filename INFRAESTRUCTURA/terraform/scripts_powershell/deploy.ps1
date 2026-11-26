@@ -1,7 +1,8 @@
 ﻿# ==============================================================================
 # deploy.ps1 — Despliegue de la infraestructura en AWS Academy Learner Lab (Windows)
 #
-# Se ejecuta CADA VEZ que se inicia o reinicia el Learner Lab.
+# Ejecutar para crear o recrear la infraestructura.
+# Si encuentra un estado anterior, destruye esos recursos antes del despliegue.
 # Pide las credenciales (pegar bloque [default]), despliega con Terraform
 # y configura el acceso SSH con ProxyJump automáticamente.
 #
@@ -82,34 +83,10 @@ Write-Host "[OK] Credenciales guardadas en $AwsCredentialsFile"
 # Limpiar variables de entorno que podrían sobreescribir el archivo
 Remove-Item Env:AWS_ACCESS_KEY_ID, Env:AWS_SECRET_ACCESS_KEY, Env:AWS_SESSION_TOKEN -ErrorAction SilentlyContinue
 
-# ------------------------------------------------------------------------------
-# 2. Detectar IP pública actual
-# ------------------------------------------------------------------------------
-Write-Host ""
-Write-Host "[*] Detectando tu IP pública actual..."
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-
-$MyIp = ''
-foreach ($url in @('https://ifconfig.me/ip', 'https://api.ipify.org')) {
-    try {
-        $respuesta = (Invoke-RestMethod -Uri $url -TimeoutSec 5).ToString().Trim()
-        if ($respuesta -match '^\d{1,3}(\.\d{1,3}){3}$') { $MyIp = $respuesta; break }
-    } catch {}
-}
-
-if ($MyIp) {
-    $AdminCidr = "$MyIp/32"
-    Write-Host "[OK] IP detectada: $AdminCidr -> se autorizará en los Security Groups para SSH"
-}
-else {
-    Write-Host "[!] No se pudo autodetectar tu IP. Se usará 0.0.0.0/0 (abierto a todo)."
-    $AdminCidr = '0.0.0.0/0'
-}
-
 Push-Location $TerraformDir
 try {
     # --------------------------------------------------------------------------
-    # 3. Preparar terraform.tfvars si no existe
+    # 2. Preparar terraform.tfvars si no existe
     # --------------------------------------------------------------------------
     if (-not (Test-Path 'terraform.tfvars') -and (Test-Path 'terraform.tfvars.example')) {
         Copy-Item 'terraform.tfvars.example' 'terraform.tfvars'
@@ -117,7 +94,7 @@ try {
     }
 
     # --------------------------------------------------------------------------
-    # 4. Destruir infraestructura anterior si existe
+    # 3. Destruir infraestructura anterior si existe
     # --------------------------------------------------------------------------
     Write-Host ""
     Write-Host "=========================================================="
@@ -156,19 +133,19 @@ try {
     Invoke-Terraform init -input=false
 
     # --------------------------------------------------------------------------
-    # 5. Terraform Apply
+    # 4. Terraform Apply
     # --------------------------------------------------------------------------
     Write-Host ""
     Write-Host "=========================================================="
     Write-Host "   CREANDO INFRAESTRUCTURA NUEVA                          "
     Write-Host "=========================================================="
     Write-Host ""
-    Write-Host "[*] Creando la infraestructura (admin_cidr=$AdminCidr)..."
+    Write-Host "[*] Creando la infraestructura..."
     Write-Host ""
-    Invoke-Terraform apply "-var=admin_cidr=$AdminCidr" -auto-approve
+    Invoke-Terraform apply -auto-approve
 
     # --------------------------------------------------------------------------
-    # 6. Configurar ~\.ssh\config con ProxyJump (sin duplicar entradas)
+    # 5. Configurar ~\.ssh\config con ProxyJump (sin duplicar entradas)
     # --------------------------------------------------------------------------
     Write-Host ""
     Write-Host "[*] Configurando acceso SSH con ProxyJump..."
@@ -230,7 +207,7 @@ try {
     Write-Host "    - $InternoHost -> $InternoIp (salto automático por $WebHost / ProxyJump)"
 
     # --------------------------------------------------------------------------
-    # 7. Resumen final
+    # 6. Resumen final
     # --------------------------------------------------------------------------
     $NatIp = (& terraform output -raw nat_public_ip)
     $VpcId = (& terraform output -raw vpc_id)

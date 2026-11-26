@@ -1,7 +1,7 @@
 aws_region           = "us-east-1"
 availability_zone    = "us-east-1a"
-admin_cidr           = "213.0.87.121/32" # Cambiar por tu IP/32 si trabajas fuera del instituto
+admin_cidr           = "0.0.0.0/0"
 key_name             = "vockey"
 iam_instance_profile = "LabInstanceProfile"
-instance_type        = "t3.micro"        # Cambiar aquí si tu lab solo permite otro tipo (ej. t2.micro)
-encrypt_ebs_volumes  = false             # false evita bloqueos KMS en AWS Learner Lab
+instance_type        = "t3.micro"       # Cambiar aquí si tu lab solo permite otro tipo (ej. t2.micro)
+encrypt_ebs_volumes  = false            # false evita bloqueos KMS en AWS Learner Lab

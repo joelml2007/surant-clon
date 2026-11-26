@@ -35,13 +35,13 @@ variable "interno_private_ip" {
 }
 
 variable "admin_cidr" {
-  description = "IP pública autorizada para SSH (IP del instituto o tu IP actual en /32)"
+  description = "Origen permitido para SSH en IPv4 (por defecto, cualquier dirección)"
   type        = string
-  default     = "213.0.87.121/32"
+  default     = "0.0.0.0/0"
 
   validation {
     condition     = can(cidrnetmask(var.admin_cidr))
-    error_message = "admin_cidr debe ser un bloque CIDR IPv4 válido (ej. 213.0.87.121/32)."
+    error_message = "admin_cidr debe ser un bloque CIDR IPv4 válido (ej. 0.0.0.0/0)."
   }
 }
 

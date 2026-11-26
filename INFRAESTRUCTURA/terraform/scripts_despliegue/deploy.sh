@@ -2,7 +2,8 @@
 # ==============================================================================
 # deploy.sh — Despliegue de la infraestructura en AWS Academy Learner Lab
 #
-# Se ejecuta CADA VEZ que se inicia o reinicia el Learner Lab.
+# Ejecutar para crear o recrear la infraestructura.
+# Si encuentra un estado anterior, destruye esos recursos antes del despliegue.
 # Pide las credenciales (pegar bloque [default]) y despliega con Terraform.
 #
 # Recibe como argumento $1 la ruta al directorio de Terraform.
@@ -65,22 +66,7 @@ echo "[✓] Credenciales guardadas en $AWS_CREDENTIALS_FILE"
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN 2>/dev/null || true
 
 # ------------------------------------------------------------------------------
-# 2. Detectar IP pública actual
-# ------------------------------------------------------------------------------
-echo ""
-echo "[*] Detectando tu IP pública actual..."
-MY_IP="$(curl -s --max-time 5 https://ifconfig.me || curl -s --max-time 5 https://api.ipify.org || echo "")"
-
-if [ -n "$MY_IP" ]; then
-    ADMIN_CIDR="${MY_IP}/32"
-    echo "[✓] IP detectada: $ADMIN_CIDR → se autorizará en los Security Groups para SSH"
-else
-    echo "[!] No se pudo autodetectar tu IP. Se usará 0.0.0.0/0 (abierto a todo)."
-    ADMIN_CIDR="0.0.0.0/0"
-fi
-
-# ------------------------------------------------------------------------------
-# 3. Preparar terraform.tfvars si no existe
+# 2. Preparar terraform.tfvars si no existe
 # ------------------------------------------------------------------------------
 cd "$TERRAFORM_DIR"
 if [ ! -f "terraform.tfvars" ] && [ -f "terraform.tfvars.example" ]; then
@@ -89,7 +75,7 @@ if [ ! -f "terraform.tfvars" ] && [ -f "terraform.tfvars.example" ]; then
 fi
 
 # ------------------------------------------------------------------------------
-# 4. Destruir infraestructura anterior si existe
+# 3. Destruir infraestructura anterior si existe
 # ------------------------------------------------------------------------------
 echo ""
 echo "=========================================================="
@@ -118,7 +104,7 @@ rm -f terraform.tfstate terraform.tfstate.backup
 terraform init -input=false
 
 # ------------------------------------------------------------------------------
-# 5. Terraform Apply
+# 4. Terraform Apply
 # ------------------------------------------------------------------------------
 echo ""
 echo "=========================================================="
@@ -126,12 +112,12 @@ echo "   CREANDO INFRAESTRUCTURA NUEVA                          "
 echo "=========================================================="
 
 echo ""
-echo "[*] Creando la infraestructura (admin_cidr=$ADMIN_CIDR)..."
+echo "[*] Creando la infraestructura..."
 echo ""
-terraform apply -var="admin_cidr=$ADMIN_CIDR" -auto-approve
+terraform apply -auto-approve
 
 # ------------------------------------------------------------------------------
-# 6. Resumen final
+# 5. Resumen final
 # ------------------------------------------------------------------------------
 NAT_IP="$(terraform output -raw nat_public_ip)"
 WEB_IP="$(terraform output -raw web_elastic_ip)"
@@ -151,7 +137,7 @@ echo "   Espera ~60 segundos a que NAT-G6 termine cloud-init."
 echo ""
 echo "   Configura el acceso SSH por separado:"
 echo "     cd INFRAESTRUCTURA/ssh"
-echo "     ./configure-ssh.sh --key /ruta/labsuser.pem --web-ip $WEB_IP --internal-ip $INTERNO_IP"
+echo "     ./configure-ssh.sh"
 echo ""
 echo "   Destruir al terminar la clase:"
 echo "     cd \"$TERRAFORM_DIR\" && terraform destroy -auto-approve"
