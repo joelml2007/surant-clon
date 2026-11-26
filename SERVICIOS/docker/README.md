@@ -54,9 +54,10 @@ flowchart LR
 Comprobación rápida:
 
 ```bash
-ssh surant-web hostname        # servidor-web-g6
-ssh surant-interno hostname    # servidor-interno-g6
+ssh surant-web hostname        
+ssh surant-interno hostname    
 ```
+![Comprobacion Alias SSH](img/cap1.png)
 
 ---
 
@@ -88,17 +89,11 @@ Con alias distintos de los de por defecto:
   --internal-host surant-interno \
   --web-host surant-web
 ```
+![Comprobacion despliegue servicios](img/cap2.png)
 
 También se pueden definir con variables de entorno: `SURANT_INTERNAL_HOST` y `SURANT_WEB_HOST`.
 
-### Paso a paso
-
-```bash
-./SERVICIOS/docker/instalar-docker.sh surant-interno surant-web
-./SERVICIOS/docker/desplegar-interno.sh surant-interno
-./SERVICIOS/docker/desplegar-web.sh surant-web
-```
-
+El script deploy_servicios ya despliega el resto de scripts.
 El orden importa: primero el **interno**, para que MariaDB ya esté lista cuando arranque WordPress.
 
 ---
@@ -180,12 +175,19 @@ ssh surant-web     'docker --version && docker compose version && systemctl is-a
 ssh surant-interno 'docker --version && docker compose version && systemctl is-active docker'
 
 # Contenedores en marcha
-ssh surant-interno 'sudo docker ps'    # mariadb-g6 (healthy) y dns-g6
-ssh surant-web     'sudo docker ps'    # wordpress-g6
+ssh surant-interno 'sudo docker ps'    
+ssh surant-web     'sudo docker ps'    
 
 # Puerto 53 ocupado por BIND9 y no por systemd-resolved
 ssh surant-interno 'sudo ss -tulpn | grep ":53 "'
 ```
+![Docker activo en surant-interno](img/cap3.png)
+![Docker activo en surant-web](img/cap4.png)
+
+![Contenedor en marcha surant-interno](img/cap5.png)
+![Contenedor en marcha surant-web](img/cap6.png)
+
+![Comprobacion puerto 53 ocupado](img/cap7.png)
 
 Las pruebas de cada servicio están en su README: [MariaDB](../mariadb/README.md#comprobaciones), [DNS](../dns/README.md#comprobaciones) y [WordPress](../wordpress/README.md#comprobaciones).
 
